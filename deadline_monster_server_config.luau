@@ -48,7 +48,7 @@ local CONFIG = {
 
     -- Server Variable Defaults
     monsterShieldsEnabled = false,
-    spawnWithDefaultGuns = true,
+    spawnWithDefaultGuns = false,
 
     -- Weapon restructions
     restricted_attachment_codes = {
