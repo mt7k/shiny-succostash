@@ -26,7 +26,7 @@ local CONFIG = {
 
     -- Prefixes
     chat_command_prefix = ":",
-    shared_restore_prefix = "RESTORE",
+    shared_ambience_restore_prefix = "RESTORE",
 
     -- TimerSettings
     ambience_timer_ranges = {

@@ -56,8 +56,13 @@ local ambience_timers = {
 -- \\ Server Module
 local function removeAllMapAmbience()
     -- Non-functional
+    local prefix = CONFIG["shared_ambience_restore_prefix"]
+    if not shared[prefix] then
+        shared[prefix] = {}
+    end
+    
     for name, preset in config.sound_presets do
-        shared[CONFIG["shared_restore_prefix"].. "_".. name] = preset
+        shared[prefix][name] = preset
         for i, v in preset do
             preset[i] = nil
         end
@@ -469,14 +474,14 @@ local function onPlayerSpawned(name: string)
     if player then
         -- local team = player.get_team()
         server_module:setPlayerModelToTeamModel(player)
-
+        
         if server_module:getServerSharedVariable("spawnWithDefaultGuns") == true then
             local primary_setup_code, primary_weapon_code = getRandomSetupCode("primary", name)
             local secondary_setup_code, secondary_weapon_code = getRandomSetupCode("secondary", name)
+            
+            server_module:setSlotToSetupFromCode(player, "primary", primary_weapon_code, primary_setup_code)
+            server_module:setSlotToSetupFromCode(player, "secondary", secondary_weapon_code, secondary_setup_code)
         end
-
-        server_module:setSlotToSetupFromCode(player, "primary", primary_weapon_code, primary_setup_code)
-        server_module:setSlotToSetupFromCode(player, "secondary", secondary_weapon_code, secondary_setup_code)
 
         getRidOfWeaponWithRestrictedAttachments(player, "primary")
         getRidOfWeaponWithRestrictedAttachments(player, "secondary")
