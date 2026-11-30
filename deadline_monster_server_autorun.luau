@@ -475,7 +475,7 @@ local function onPlayerSpawned(name: string)
         -- local team = player.get_team()
         server_module:setPlayerModelToTeamModel(player)
         
-        if server_module:getServerSharedVariable("spawnWithDefaultGuns") == true then
+        if server_module:getServerSharedVariable("spawnWithDefaultGuns") == false then
             local primary_setup_code, primary_weapon_code = getRandomSetupCode("primary", name)
             local secondary_setup_code, secondary_weapon_code = getRandomSetupCode("secondary", name)
             
