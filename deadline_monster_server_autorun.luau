@@ -470,8 +470,10 @@ local function onPlayerSpawned(name: string)
         -- local team = player.get_team()
         server_module:setPlayerModelToTeamModel(player)
 
-        local primary_setup_code, primary_weapon_code = getRandomSetupCode("primary", name)
-        local secondary_setup_code, secondary_weapon_code = getRandomSetupCode("secondary", name)
+        if server_module:getServerSharedVariable("spawnWithDefaultGuns") == true then
+            local primary_setup_code, primary_weapon_code = getRandomSetupCode("primary", name)
+            local secondary_setup_code, secondary_weapon_code = getRandomSetupCode("secondary", name)
+        end
 
         server_module:setSlotToSetupFromCode(player, "primary", primary_weapon_code, primary_setup_code)
         server_module:setSlotToSetupFromCode(player, "secondary", secondary_weapon_code, secondary_setup_code)
@@ -556,6 +558,7 @@ local function __runtime()
     end
     -- \\ Custom Server Variables
     server_module:setServerSharedVariable("monsterShieldsEnabled", CONFIG["monsterShieldsEnabled"])
+    server_module:setServerSharedVariable("spawnWithDefaultGuns", CONFIG["spawnWithDefaultGuns"])
     server_module:setServerSharedVariable("isGameActive", false)
 
     -- Preload server audios
