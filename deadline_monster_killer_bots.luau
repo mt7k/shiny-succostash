@@ -194,13 +194,12 @@ end
 
 local function botIdle(bot: luauInstance)
     local killbot_table = getKillBotTable(bot)
-
-    bot.bot.set_behavior("BaseBehavior")
     if killbot_table then
         local linger_timer = killbot_table.movement.next_linger_delay
         local movement_properties = killbot_table.movement_properties
         if linger_timer then
             if linger_timer.timer:expired() then
+                bot.bot.set_behavior("BaseBehavior")
                 local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
                 killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
                 killbot_table.movement.next_linger_delay.timer:reset()
@@ -247,7 +246,6 @@ end
 local function botChasing(bot: luauInstance, target: luauInstance)
     local killbot_table = getKillBotTable(bot)
 
-    bot.bot.set_behavior("BaseBehavior")
     if killbot_table then
         local chase_update_timer = killbot_table.movement.next_chase_update_delay
         local movement_properties = killbot_table.movement_properties
@@ -257,7 +255,8 @@ local function botChasing(bot: luauInstance, target: luauInstance)
                 local target_position = target.get_position()
                 if target_position then
                     killbot_table.movement.next_position = target_position
-                    bot.bot.set_move_destination(killbot_table.movement.next_position)
+                    -- bot.bot.set_move_destination(killbot_table.movement.next_position)
+                    bot.bot.set_behavior("PathfindToNearestPlayerBehavior")
                     bot.set_speed(movement_properties.chasing_movement_speed)
                 else
                     bot.set_speed(movement_properties.default_movement_speed)
@@ -334,6 +333,7 @@ end
 local function setupKillBotOnSpawn(bot: luauInstance)
     local bot_name = bot.name
     local killbot_table = current_killbots[bot_name] or setupKillBotTable(bot)
+    bot.bot.set_behavior("BaseBehavior")
 
     -- give bot weapon
     print("setupKillBotOnSpawn(", bot, "): giving bot weapon")
