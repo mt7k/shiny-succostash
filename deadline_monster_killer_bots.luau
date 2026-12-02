@@ -213,7 +213,10 @@ local function botIdle(bot: luauInstance)
                 bot.set_speed(movement_properties.default_movement_speed)
             end
         else
-            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found")
+            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found.\nkillbot_table.movement:")
+            for i, v in killbot_table.movement do
+                print(i, v)
+            end
         end
     else
         warn("botIdle(", bot, "): killbot_table = nil")
