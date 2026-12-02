@@ -11,6 +11,11 @@ set_require_domain(domain)
 local killbot_module = {}
 local KILLBOT_CONFIG = require("deadline_monster_server_config.luau")
 
+warn("KILLBOT_CONFIG:")
+for i, v in KILLBOT_CONFIG do
+    print(i, v)
+end
+
 -- Type Aliases
 type luauInstance = {}
 type clientEventArguments = {
