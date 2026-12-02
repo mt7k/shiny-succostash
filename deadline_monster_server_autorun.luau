@@ -518,12 +518,16 @@ end
 local function onPlayerDied(name, death_position, killer_data, stats_counted)
     local player = players.get(name)
     if player then
-        if killer_data["type"] == "monster" then
-            local death_sound_properties = horror_sound_properties["death_monster"]
-            death_sound_properties["id"] = SERVER_SOUNDS_MODULE:getRandomSoundID("death_monster")
-            death_sound_properties["position"] = death_position
+        if killer_data then
+            if killer_data["type"] == "monster" then
+                local death_sound_properties = horror_sound_properties["death_monster"]
+                death_sound_properties["id"] = SERVER_SOUNDS_MODULE:getRandomSoundID("death_monster")
+                death_sound_properties["position"] = death_position
 
-            SERVER_SOUNDS_MODULE:insertPhysicalSoundToWorkspace(death_sound_properties)
+                SERVER_SOUNDS_MODULE:insertPhysicalSoundToWorkspace(death_sound_properties)
+            end
+        else
+            print("killer data not found for", name)
         end
     else
         warn("player could not be referenced:", name)
