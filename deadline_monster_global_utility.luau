@@ -31,6 +31,7 @@ function utility_module:createTimerSettings(t: number | NumberRange): Timer
         timer = Timer.new(0):: Timer,
     }
 
+    print("deciding")
     if type(t) == "number" then
         timer.length = t
     elseif type(t) == "userdata" then
