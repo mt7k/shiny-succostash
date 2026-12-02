@@ -363,12 +363,10 @@ local function setupKillBotOnSpawn(bot: luauInstance)
     print("setupKillBotOnSpawn(", bot, "): resetting movement states")
     -- reset any movement states
     if killbot_table.movement then
-        local linger_timer = killbot_table.movement.next_linger_delay
-        local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
         killbot_table.movement.moving = false
         killbot_table.movement.lingering = false
         killbot_table.movement.chasing = false
-        killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
+        killbot_table.movement.next_linger_delay.timer.primed = true
         killbot_table.movement.next_linger_delay.timer:reset()
         killbot_table.movement.next_position = nil
     end
