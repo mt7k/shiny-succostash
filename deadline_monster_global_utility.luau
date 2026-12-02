@@ -27,18 +27,18 @@ function utility_module:createTimerSettings(t: number | NumberRange): Timer
     if not t then
         error("cannot create timer: no t")
     end
-    local timer = {
+    local newTimer = {
         timer = Timer.new(0):: Timer,
     }
 
     print("deciding")
     if type(t) == "number" then
-        timer.length = t
+        newTimer.length = t
     elseif type(t) == "userdata" then
-        timer.time_range = t
+        newTimer.time_range = t
     end
 
-    return timer
+    return newTimer
 end
 
 function utility_module:dictionaryToString(data: {[string]: any}, indent: string)
