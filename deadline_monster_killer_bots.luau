@@ -200,6 +200,11 @@ local function botIdle(bot: luauInstance)
         local movement_properties = killbot_table.movement_properties
         if linger_timer then
             if linger_timer.timer:expired() then
+                warn("linger_timer:", linger_timer)
+                for i, v in linger_timer do
+                    print(i, v)
+                end
+
                 local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
                 killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
                 killbot_table.movement.next_linger_delay.timer:reset()
