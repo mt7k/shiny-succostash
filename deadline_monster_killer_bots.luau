@@ -251,9 +251,9 @@ local function botChasing(bot: luauInstance, target: luauInstance)
     if killbot_table then
         local chase_update_timer = killbot_table.movement.next_chase_update_delay
         local movement_properties = killbot_table.movement_properties
-        if chase_update_timer then
+        if chase_update_timer ~= nil then
             if chase_update_timer.timer:expired() then
-                killbot_table.movement.chase_update_timer.timer:reset()
+                killbot_table.movement.next_chase_update_delay.timer:reset()
                 local target_position = target.get_position()
                 if target_position then
                     killbot_table.movement.next_position = target_position
