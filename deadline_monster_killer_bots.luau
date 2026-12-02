@@ -1,5 +1,15 @@
+-- # Server Autorun
+local branch = "main"
+if shared.isLoadingPreMainBranch == true then
+    branch = "pre-main"
+end
+
+local domain = "https://raw.githubusercontent.com/mt7k/shiny-succostash/refs/heads/".. branch.. "/"
+set_require_domain(domain)
+
 -- # Killer Bot Handling
 local killbot_module = {}
+local KILLBOT_CONFIG = require("deadline_monster_server_config.luau")
 
 -- Type Aliases
 type luauInstance = {}
@@ -37,6 +47,7 @@ type killbot_properties = {
         lingering: boolean,
         chasing: boolean,
         next_linger_delay: TimerSettings,
+        next_chase_update_delay: TimerSettings,
         next_position: Vector3 | nil
     },
     combat_properties: {
@@ -48,6 +59,7 @@ type killbot_properties = {
     detection_properties: {
         sight_distance: number,
         detection_angle_from_eyes: number,
+        chase_no_sight_timeout_delay: TimerSettings,
     },
     movement_properties: {
         default_movement_speed: number,
@@ -92,7 +104,9 @@ end
 
 local function setupKillBotTable(bot: luauInstance)
     local bot_name = bot.name
-    local next_linger_range = NumberRange.new(2, 10)
+    local next_linger_range = KILLBOT_CONFIG.next_linger_range
+    local chase_no_sight_timeout_range = KILLBOT_CONFIG.chase_no_sight_timeout_range
+    local next_chase_update_delay = KILLBOT_CONFIG.next_chase_update_delay
     if getKillBotTable(bot) == nil or getKillBotTable(bot) == {} then
         local new_killbot_tbl: killbot_properties = {
             runtime_loop = {
@@ -110,12 +124,14 @@ local function setupKillBotTable(bot: luauInstance)
                 lingering = false,
                 chasing = false,
                 next_linger_delay = UTILITY_MODULE:createTimerSettings(next_linger_range),
+                next_chase_update_delay = next_chase_update_delay,
                 next_position = nil
             },
             combat_properties = setCombatProperties("knife"),
             detection_properties = {
                 sight_distance = 70,
                 detection_angle_from_eyes = 105,
+                chase_no_sight_timeout_delay = UTILITY_MODULE:createTimerSettings(chase_no_sight_timeout_range),
             },
             movement_properties = {
                 default_movement_speed = 1,
@@ -137,17 +153,32 @@ local function setupKillBotTable(bot: luauInstance)
     return current_killbots[bot_name], killbot_loop_status[bot_name]
 end
 
+local function isTargetValid(bot: luauInstance, target: luauInstance)
+    local isValid = false
+    -- is target alive (dummy check)
+    if target.get_health() and target.get_health() > 0 then
+        -- does the bot and the target oppose each other
+        if bot.get_team() ~= target.get_team() then
+            isValid = true
+        end
+    else
+        warn("you are checking for a dead target,", target)
+    end
+
+    return isValid
+end
+
 local function botCheckForNearbyPlayer(bot: luauInstance)
     local killbot_table = getKillBotTable(bot)
     local sightDistance = killbot_table.detection_properties.sight_distance
+
     local foundPlayer = nil
     local closestDistanceOfFoundPlayer = nil
-
-    for i, potentialPlayer in players.get_alive() do
-        if not potentialPlayer.is_bot() then
+    for _, potentialPlayer in players.get_alive() do
+        if isTargetValid(bot, potentialPlayer) then
+            local botPosition: Vector3 = bot.get_position()
             local playerPosition: Vector3 = potentialPlayer.get_position()
             if playerPosition then
-                local botPosition: Vector3 = bot.get_position()
                 local distance: number = (botPosition - playerPosition).Magnitude
                 
                 if distance < sightDistance then
@@ -164,11 +195,12 @@ local function botCheckForNearbyPlayer(bot: luauInstance)
 end
 
 local function botIdle(bot: luauInstance)
-    bot.bot.set_behavior("BaseBehavior")
-
     local killbot_table = getKillBotTable(bot)
+
+    bot.bot.set_behavior("BaseBehavior")
     if killbot_table then
         local linger_timer = killbot_table.movement.next_linger_delay
+        local movement_properties = killbot_table.movement_properties
         if linger_timer then
             if linger_timer.timer:expired() then
                 local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
@@ -178,6 +210,62 @@ local function botIdle(bot: luauInstance)
                 local random_position_offset = Vector3.new(math.random(), 0, math.random())
                 killbot_table.movement.next_position = bot.get_position + random_position_offset
                 bot.bot.set_move_destination(killbot_table.movement.next_position)
+                bot.set_speed(movement_properties.default_movement_speed)
+            end
+        else
+            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found")
+        end
+    else
+        warn("botIdle(", bot, "): killbot_table = nil")
+    end
+end
+
+-- thanks to p0stm0rtal for the foundations of this code
+local function botCheckToDealDamage(bot: luauInstance, target: luauInstance)
+    --configureation
+    local killbot_table = getKillBotTable(bot)
+    
+    local next_hit_timer = killbot_table.combat_properties.next_hit_timer
+    if next_hit_timer.timer:expired() then
+        local new_hit_cooldown = math.random(next_hit_timer.time_range.Min, next_hit_timer.time_range.Max)
+        killbot_table.movement.next_linger_delay.timer.timeout = new_hit_cooldown
+        killbot_table.movement.next_linger_delay.timer:reset()
+
+        local botPosition = bot.get_position()
+        local targetPosition = target.get_position()
+        local bot_to_player_distance = (targetPosition - botPosition).Magnitude
+        if bot_to_player_distance <= killbot_table.combat_properties.weapon_range then            
+            local health = target.get_health()
+            
+            if health then
+                target.deal_damage(killbot_table.combat_properties.damage_per_hit)
+            else
+                print("no health?", target.name)
+            end
+        end
+    end
+end
+
+local function botChasing(bot: luauInstance, target: luauInstance)
+    local killbot_table = getKillBotTable(bot)
+
+    bot.bot.set_behavior("BaseBehavior")
+    if killbot_table then
+        local chase_update_timer = killbot_table.movement.next_chase_update_delay
+        local movement_properties = killbot_table.movement_properties
+        if chase_update_timer then
+            if chase_update_timer.timer:expired() then
+                killbot_table.movement.chase_update_timer.timer:reset()
+                local target_position = target.get_position()
+                if target_position then
+                    killbot_table.movement.next_position = target_position
+                    -- TODO: finish this part
+                    bot.bot.set_move_destination(killbot_table.movement.next_position)
+                    bot.set_speed(movement_properties.chasing_movement_speed)
+                else
+                    -- TODO: finish this part
+                    bot.set_speed(movement_properties.default_movement_speed)
+                end
             end
         else
             warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found")
@@ -197,7 +285,8 @@ local function killbotLoop(bot: luauInstance)
             local foundPlayer = botCheckForNearbyPlayer(bot)
             if foundPlayer then
                 -- figure out what to do here
-                bot.bot.set_behavior("PathfindToNearestPlayerBehavior")
+                botChasing(bot, foundPlayer)
+                botCheckToDealDamage(bot, foundPlayer)
             else
                 -- perform fail case for kill bot
                 botIdle(bot)

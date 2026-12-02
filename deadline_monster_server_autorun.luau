@@ -302,14 +302,28 @@ local function on_bot_spawned(player: luauInstance)
     player.equip_weapon("primary", true)
 end
 
-function server_module.sendSpookyFace()
-    -- does not work due to chat filtering
-    --[[
-    split = FACES["Two"]:split("\n")
-    for i, line in split do
-        chat.send_announcement(line, Color3.fromRGB(255, 0, 0))
+function server_module.sendMonsterMessage()
+    local monsterMessage = nil
+    local which_table = ""
+    if #players.get_alive() > 1 then
+        which_table = "multiplayer"
+    elseif #players.get_alive() == 1 then
+        which_table = "singleplayer"
     end
-    ]]
+
+    if which_table ~= "" then
+        local chosen_table = CONFIG["monster_".. which_table.. "_unobscured_announcements"]
+        local random_number = math.random(1, #chosen_table)
+        local message = chosen_table[random_number]
+
+        if message then
+            monsterMessage = message
+        end
+    end
+
+    if monsterMessage then
+        chat.send_announcement(monsterMessage, Color3.fromRGB(255, 0, 0))
+    end
 end
 
 local function createEntities()
@@ -337,6 +351,7 @@ end
 
 -- \\ Gameplay Module
 function gameplay_module:reloadAllBotWeapons()
+    --[[ not needed
     for _, player in players.get_all() do
         if player.is_bot() then
             task.spawn(function()
@@ -384,11 +399,12 @@ function gameplay_module:reloadAllBotWeapons()
             end)
         end
     end
+    ]]
 end
 
 local function GameLoopStartingVariableChanges()
     sharedvars.sv_spawning_enabled = false
-    chat.set_spawning_disabled_reason("Be patient.")
+    chat.set_spawning_disabled_reason("Intermission.")
 end
 
 local function gameLoop()
@@ -398,9 +414,12 @@ local function gameLoop()
         task.wait(15) -- Cooldown before game starts
 
         sharedvars.sv_spawning_enabled = true
-        chat.set_spawning_disabled_reason("You cannot spawn right now.")
+        chat.set_spawning_disabled_reason("You cannot spawn during an ongoing game.")
+        server_module.sendMonsterMessage()
 
-        task.wait(100)
+        task.wait(15) -- Cooldown before game starts
+
+        task.wait(CONFIG.round_length_seconds)
     end
 end
 
@@ -531,9 +550,9 @@ local function onPlayerLeft(name)
     chat.send_ingame_notification(string.format("%s has left the server.", name))
 end
 
-local function playerChatted(sender, channel, content)
+--[[ local function playerChatted(sender, channel, content)
     print(sender, channel, content)
-end
+end]]
 
 local function onClientEvent(playerName: string, data: {any | serverEventArguments?})
     local playerInstance = players.get(playerName)
@@ -584,7 +603,7 @@ local function __runtime()
     on_player_died:Connect(onPlayerDied)
     on_player_joined:Connect(onPlayerJoined)
     on_player_left:Connect(onPlayerLeft)
-    chat.player_chatted:Connect(playerChatted)
+    -- chat.player_chatted:Connect(playerChatted)
     on_client_event:Connect(onClientEvent)
 
     -- \\ Runtime Loops

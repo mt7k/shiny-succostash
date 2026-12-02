@@ -54,6 +54,7 @@ local CHANGED_VARIABLES = {
     editor_mount_anything = true,
     gm_team_balancing_threshold = 1000,
     sv_spawning_enabled = false,
+    sv_afk_detection = false,
     -- \\ Miscellaneous
     sv_force_tracers = true,
     voxel_bullet_destruction_radius = 1,

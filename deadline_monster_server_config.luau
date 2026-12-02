@@ -20,9 +20,30 @@ type TimerSettings = {
 }
 
 local CONFIG = {
+    -- Game
+    round_length_seconds = 100,
+
     -- Chat
     set_join_message = "The monster is hunting.",
     spawn_disabled_reason_intermission = "Be patient.",
+    monster_singleplayer_unobscured_announcements = {
+        "you will die",
+        "dont hide from me",
+        "i am hungry",
+        "you are running out of time",
+        "i will find you",
+        "i see you",
+        "you're already dead",
+    },
+    monster_multiplayer_unobscured_announcements = {
+        "you will all die",
+        "none of you can run from me",
+        "you are all running out of time",
+        "i see you all",
+        "one by one",
+        "picking you all apart",
+        "ripping you all apart",
+    },
 
     -- Prefixes
     chat_command_prefix = ":",
@@ -38,7 +59,7 @@ local CONFIG = {
     },
 
     -- Map
-    map_config = {gamemode = "NONE", is_day = false, lights_out = true, map = "test_crossroad", time = 0},
+    map_config = {gamemode = "NONE", is_day = false, lights_out = true, map = "test2_crossroad_night", time = 0},
     map_preset = "darkworld",
     kill_map_lights = true,
 
@@ -56,4 +77,5 @@ local CONFIG = {
         "sno_vulkan_og_7v_frag_warhead",
     },
 }
+
 return CONFIG
