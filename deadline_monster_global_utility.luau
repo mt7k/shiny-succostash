@@ -33,7 +33,7 @@ function utility_module:createTimerSettings(t: number | NumberRange): Timer
 
     if type(t) == "number" then
         timer.length = t
-    elseif type(t) == "NumberRange" then
+    elseif type(t) == "userdata" then
         timer.time_range = t
     end
 
