@@ -270,10 +270,10 @@ local function botChasing(bot: luauInstance, target: luauInstance)
                 end
             end
         else
-            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found")
+            warn("botChasing(", bot, "): killbot_table.movement.next_linger_delay not found")
         end
     else
-        warn("botIdle(", bot, "): killbot_table = nil")
+        warn("botChasing(", bot, "): killbot_table = nil")
     end
 end
 
