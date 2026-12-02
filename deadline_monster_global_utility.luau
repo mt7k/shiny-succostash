@@ -23,14 +23,19 @@ function utility_module:n(dictionary: {[string]: any})
     return count
 end
 
-function utility_module:createTimerSettings(time_range: NumberRange): Timer
-    if not time_range then
-        error("cannot create timer: no time_range")
+function utility_module:createTimerSettings(t: number | NumberRange): Timer
+    if not t then
+        error("cannot create timer: no t")
     end
     local timer = {
         timer = Timer.new(0):: Timer,
-        time_range = time_range,
     }
+
+    if type(t) == "number" then
+        timer.length = t
+    elseif type(t) == "NumberRange" then
+        timer.time_range = t
+    end
 
     return timer
 end

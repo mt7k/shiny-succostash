@@ -9,12 +9,11 @@ set_require_domain(domain)
 
 -- # Killer Bot Handling
 local killbot_module = {}
-local KILLBOT_CONFIG = require("deadline_monster_killbot_config.luau")
 
-warn("KILLBOT_CONFIG:")
-for i, v in KILLBOT_CONFIG do
-    print(i, v)
-end
+-- Modules
+local KILLBOT_CONFIG = require("deadline_monster_killbot_config.luau")
+local UTILITY_MODULE = require("deadline_monster_global_utility.luau")
+local SERVER_SOUNDS = require("deadline_monster_sounds.luau")
 
 -- Type Aliases
 type luauInstance = {}
@@ -79,9 +78,6 @@ type killbot_runtimes = {
     }
 }
 
--- Modules
-local UTILITY_MODULE = require("deadline_monster_global_utility.luau")
-local SERVER_SOUNDS = require("deadline_monster_sounds.luau")
 
 -- Variables
 local current_killbots: {[string]: killbot_properties} = {}
@@ -126,7 +122,7 @@ local function setupKillBotTable(bot: luauInstance)
                 lingering = false,
                 chasing = false,
                 next_linger_delay = UTILITY_MODULE:createTimerSettings(KILLBOT_CONFIG.next_linger_range),
-                next_chase_update_delay = KILLBOT_CONFIG.next_chase_update_delay,
+                next_chase_update_delay = UTILITY_MODULE:createTimerSettings(KILLBOT_CONFIG.next_chase_update_delay),
                 next_position = nil
             },
             combat_properties = setCombatProperties("knife"),
@@ -261,11 +257,9 @@ local function botChasing(bot: luauInstance, target: luauInstance)
                 local target_position = target.get_position()
                 if target_position then
                     killbot_table.movement.next_position = target_position
-                    -- TODO: finish this part
                     bot.bot.set_move_destination(killbot_table.movement.next_position)
                     bot.set_speed(movement_properties.chasing_movement_speed)
                 else
-                    -- TODO: finish this part
                     bot.set_speed(movement_properties.default_movement_speed)
                 end
             end
