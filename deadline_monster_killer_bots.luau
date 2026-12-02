@@ -192,31 +192,6 @@ local function botCheckForNearbyPlayer(bot: luauInstance)
     return foundPlayer
 end
 
-local function botIdle(bot: luauInstance)
-    local killbot_table = getKillBotTable(bot)
-    if killbot_table then
-        local linger_timer = killbot_table.movement.next_linger_delay
-        local movement_properties = killbot_table.movement_properties
-        if linger_timer then
-            if linger_timer.timer:expired() then
-                bot.bot.set_behavior("BaseBehavior")
-                local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
-                killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
-                killbot_table.movement.next_linger_delay.timer:reset()
-
-                local random_position_offset = Vector3.new(math.random(), 0, math.random())
-                killbot_table.movement.next_position = bot.get_position() + random_position_offset
-                bot.bot.set_move_destination(killbot_table.movement.next_position)
-                bot.set_speed(movement_properties.default_movement_speed)
-            end
-        else
-            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found.")
-        end
-    else
-        warn("botIdle(", bot, "): killbot_table = nil")
-    end
-end
-
 -- thanks to p0stm0rtal for the foundations of this code
 local function botCheckToDealDamage(bot: luauInstance, target: luauInstance)
     --configureation
@@ -243,6 +218,36 @@ local function botCheckToDealDamage(bot: luauInstance, target: luauInstance)
     end
 end
 
+local function botIdle(bot: luauInstance)
+    local killbot_table = getKillBotTable(bot)
+    if killbot_table then
+        local linger_timer = killbot_table.movement.next_linger_delay
+        local movement_properties = killbot_table.movement_properties
+        if linger_timer then
+            if linger_timer.timer:expired() then
+                if not killbot_table.movement.lingering == true then
+                    bot.bot.set_behavior("BaseBehavior")
+                    killbot_table.movement.lingering = true
+                    killbot_table.movement.chasing = false
+                end
+
+                local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
+                killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
+                killbot_table.movement.next_linger_delay.timer:reset()
+
+                local random_position_offset = Vector3.new(math.random(), 0, math.random())
+                killbot_table.movement.next_position = bot.get_position() + random_position_offset
+                bot.bot.set_move_destination(killbot_table.movement.next_position)
+                bot.set_speed(movement_properties.default_movement_speed)
+            end
+        else
+            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found.")
+        end
+    else
+        warn("botIdle(", bot, "): killbot_table = nil")
+    end
+end
+
 local function botChasing(bot: luauInstance, target: luauInstance)
     local killbot_table = getKillBotTable(bot)
 
@@ -254,9 +259,14 @@ local function botChasing(bot: luauInstance, target: luauInstance)
                 killbot_table.movement.next_chase_update_delay.timer:reset()
                 local target_position = target.get_position()
                 if target_position then
+                    if killbot_table.movement.chasing ~= true then
+                        bot.bot.set_behavior("PathfindToNearestPlayerBehavior")
+                        killbot_table.movement.chasing = true
+                        killbot_table.movement.lingering = false
+                    end
+                
                     killbot_table.movement.next_position = target_position
                     -- bot.bot.set_move_destination(killbot_table.movement.next_position)
-                    bot.bot.set_behavior("PathfindToNearestPlayerBehavior")
                     bot.set_speed(movement_properties.chasing_movement_speed)
                 else
                     bot.set_speed(movement_properties.default_movement_speed)
