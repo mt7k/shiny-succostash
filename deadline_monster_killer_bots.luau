@@ -205,25 +205,17 @@ local function botIdle(bot: luauInstance)
         local movement_properties = killbot_table.movement_properties
         if linger_timer then
             if linger_timer.timer:expired() then
-                warn("linger_timer:", linger_timer)
-                for i, v in linger_timer do
-                    print(i, v)
-                end
-
                 local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
                 killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
                 killbot_table.movement.next_linger_delay.timer:reset()
 
                 local random_position_offset = Vector3.new(math.random(), 0, math.random())
-                killbot_table.movement.next_position = bot.get_position + random_position_offset
+                killbot_table.movement.next_position = bot.get_position() + random_position_offset
                 bot.bot.set_move_destination(killbot_table.movement.next_position)
                 bot.set_speed(movement_properties.default_movement_speed)
             end
         else
-            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found.\nkillbot_table.movement:")
-            for i, v in killbot_table.movement do
-                print(i, v)
-            end
+            warn("botIdle(", bot, "): killbot_table.movement.next_linger_delay not found.")
         end
     else
         warn("botIdle(", bot, "): killbot_table = nil")
