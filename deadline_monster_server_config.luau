@@ -64,7 +64,7 @@ local CONFIG = {
     kill_map_lights = true,
 
     -- Entities
-    monster_count = 5,
+    monster_count = 0,
     enemy_bot_count = 6,
 
     -- Server Variable Defaults
