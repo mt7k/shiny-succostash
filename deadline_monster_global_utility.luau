@@ -24,18 +24,13 @@ function utility_module:n(dictionary: {[string]: any})
 end
 
 function utility_module:createTimerSettings(time_range: NumberRange): Timer
+    if not time_range then
+        error("cannot create timer: no time_range")
+    end
     local timer = {
         timer = Timer.new(0):: Timer,
         time_range = time_range,
     }
-
-    warn("created timer:")
-    print(" :",timer)
-    print(" :",time_range)
-    if time_range then
-        print("   :",time_range.Min)
-        print("   :",time_range.Max)
-    end
 
     return timer
 end
