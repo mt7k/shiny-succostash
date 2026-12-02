@@ -104,9 +104,6 @@ end
 
 local function setupKillBotTable(bot: luauInstance)
     local bot_name = bot.name
-    local next_linger_range = KILLBOT_CONFIG.next_linger_range
-    local chase_no_sight_timeout_range = KILLBOT_CONFIG.chase_no_sight_timeout_range
-    local next_chase_update_delay = KILLBOT_CONFIG.next_chase_update_delay
     if getKillBotTable(bot) == nil or getKillBotTable(bot) == {} then
         local new_killbot_tbl: killbot_properties = {
             runtime_loop = {
@@ -123,15 +120,15 @@ local function setupKillBotTable(bot: luauInstance)
                 moving = false,
                 lingering = false,
                 chasing = false,
-                next_linger_delay = UTILITY_MODULE:createTimerSettings(next_linger_range),
-                next_chase_update_delay = next_chase_update_delay,
+                next_linger_delay = UTILITY_MODULE:createTimerSettings(KILLBOT_CONFIG.next_linger_range),
+                next_chase_update_delay = KILLBOT_CONFIG.next_chase_update_delay,
                 next_position = nil
             },
             combat_properties = setCombatProperties("knife"),
             detection_properties = {
                 sight_distance = 70,
                 detection_angle_from_eyes = 105,
-                chase_no_sight_timeout_delay = UTILITY_MODULE:createTimerSettings(chase_no_sight_timeout_range),
+                chase_no_sight_timeout_delay = UTILITY_MODULE:createTimerSettings(KILLBOT_CONFIG.chase_no_sight_timeout_range),
             },
             movement_properties = {
                 default_movement_speed = 1,
@@ -366,10 +363,13 @@ local function setupKillBotOnSpawn(bot: luauInstance)
     print("setupKillBotOnSpawn(", bot, "): resetting movement states")
     -- reset any movement states
     if killbot_table.movement then
+        local linger_timer = killbot_table.movement.next_linger_delay
+        local new_linger_timeout = math.random(linger_timer.time_range.Min, linger_timer.time_range.Max)
         killbot_table.movement.moving = false
         killbot_table.movement.lingering = false
         killbot_table.movement.chasing = false
-        killbot_table.movement.next_linger_delay = nil -- do something here
+        killbot_table.movement.next_linger_delay.timer.timeout = new_linger_timeout
+        killbot_table.movement.next_linger_delay.timer:reset()
         killbot_table.movement.next_position = nil
     end
 
